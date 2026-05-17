@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Orçamento Familiar — HIGIS</title>
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#545b24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HIGIS">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="Orçamento Familiar HIGIS — Controle financeiro de Marcelo e Márcia">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#545b24;--brand2:#3d4219;--brand3:#6b7430;
+  --brand-light:#f2efbb;--brand-lighter:#f8f6d8;
+  --brand-accent:#d5c15d;--brand-bright:#f1eb89;
+  --bg:#f5f3e0;--surface:#fff;--surface2:#f2efbb;
+  --text:#1e2010;--text2:#4a4f25;--text3:#7a8040;
+  --border:rgba(84,91,36,.18);--border2:rgba(84,91,36,.35);
+  --danger:#c0392b;--danger-bg:#fdecea;
+  --warn:#8a6800;--warn-bg:#fff8d6;
+  --blue:#1a5276;--blue-bg:#d6eaf8;
+  --radius:8px;--radius-lg:14px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5;transition:background .3s,color .3s}
+body.dark{--bg:#1a1c0d;--surface:#232610;--surface2:#2a2e0f;--text:#f0ecb8;--text2:#b8b870;--text3:#7a8040;--border:rgba(213,193,93,.18);--border2:rgba(213,193,93,.35);--brand-lighter:rgba(84,91,36,.25)}
+#app{max-width:1080px;margin:0 auto;padding:.7rem .7rem 3rem}
+
+/* ─── HEADER ─── */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;background:var(--brand);border-radius:var(--radius-lg);margin-bottom:.7rem;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;right:-20px;top:-20px;width:110px;height:110px;background:rgba(213,193,93,.13);border-radius:50%}
+.hdr-l{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.hdr-logo{width:38px;height:38px;background:var(--brand-accent);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.hdr-logo i{color:var(--brand);font-size:20px}
+.hdr-title{font-size:15px;font-weight:800;color:#fff}
+.hdr-sub{font-size:11px;color:var(--brand-bright);font-style:italic;margin-top:1px}
+.hdr-r{font-size:11px;color:var(--brand-accent);text-align:right;position:relative;z-index:1;line-height:1.4}
+
+/* ─── TOP NAV (8 abas) ─── */
+.top-nav{display:flex;gap:2px;background:var(--brand);border-radius:var(--radius-lg);padding:4px;margin-bottom:.7rem;flex-wrap:wrap}
+.tn-btn{flex:1;min-width:72px;padding:7px 4px 5px;border:none;background:transparent;border-radius:var(--radius);font-size:10.5px;font-weight:700;color:rgba(241,235,137,.65);cursor:pointer;transition:all .15s;text-align:center;white-space:nowrap}
+.tn-btn i{display:block;font-size:18px;margin:0 auto 2px}
+.tn-btn.active{background:var(--brand-accent);color:var(--brand);font-weight:800}
+.tn-btn:not(.active):hover{background:rgba(241,235,137,.13);color:var(--brand-bright)}
+
+/* ─── PERSON SELECTOR (dentro de cada aba) ─── */
+.person-bar{display:flex;gap:4px;margin-bottom:.7rem}
+.pb-btn{flex:1;padding:8px 6px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--surface2);color:var(--text3);font-size:12px;font-weight:800;cursor:pointer;transition:all .15s;text-align:center}
+.pb-btn.pm{border-color:var(--brand);background:var(--brand);color:var(--brand-bright)}
+.pb-btn.pc{border-color:#5a2d6e;background:#5a2d6e;color:#e8ccff}
+.pb-btn.pf{border-color:#1a5276;background:#1a5276;color:#d6eaf8}
+
+/* ─── MONTH BAR ─── */
+.month-bar{display:flex;align-items:center;gap:6px;margin-bottom:.7rem;flex-wrap:wrap}
+.mb-sel{height:34px;border:1.5px solid var(--border);border-radius:var(--radius);padding:0 9px;font-size:13px;background:var(--surface);color:var(--text);font-weight:600}
+.mb-sel:focus{outline:none;border-color:var(--brand)}
+.mb-btn{height:34px;padding:0 13px;border:none;border-radius:var(--radius);font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .15s;white-space:nowrap}
+.mb-btn.primary{background:var(--brand);color:var(--brand-bright)}
+.mb-btn.primary:hover{background:var(--brand2)}
+.mb-btn.secondary{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.mb-btn.secondary:hover{background:var(--brand-light)}
+.saved-ok{font-size:11px;color:var(--brand3);font-weight:700;display:flex;align-items:center;gap:3px}
+
+/* ─── PAGE CONTAINERS ─── */
+.page{display:none}.page.active{display:block}
+
+/* ─── METRICS ─── */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:7px;margin-bottom:.7rem}
+.mc{background:var(--brand);border-radius:var(--radius);padding:.75rem;text-align:center;position:relative;overflow:hidden}
+.mc::after{content:'';position:absolute;right:-6px;bottom:-6px;width:35px;height:35px;background:rgba(241,235,137,.1);border-radius:50%}
+.mc-l{font-size:9.5px;color:var(--brand-bright);margin-bottom:3px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.mc-v{font-size:17px;font-weight:800;color:#fff}
+.mc-v.y{color:var(--brand-bright)}.mc-v.r{color:#ff8a80}.mc-v.b{color:#80d8ff}.mc-v.g{color:#b9f6ca}
+
+/* ─── CARDS ─── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.9rem 1rem;margin-bottom:.7rem}
+.card.accent-top{border-top:3px solid var(--brand-accent)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.7rem}
+
+/* ─── SECTION TITLE ─── */
+.stl{font-size:10px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.09em;margin-bottom:.7rem;display:flex;align-items:center;gap:5px}
+.stl::after{content:'';flex:1;height:1.5px;background:var(--brand-accent);opacity:.3}
+
+/* ─── TABLES ─── */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:10px;color:var(--brand);font-weight:800;text-align:left;padding:5px 7px;border-bottom:2px solid var(--brand-accent);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.tbl td{padding:7px 7px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--brand-lighter)}
+.tbl td.vr{font-weight:700;text-align:right;white-space:nowrap}
+.tbl td.vr.pos{color:var(--brand)}.tbl td.vr.neg{color:var(--danger)}.tbl td.vr.bl{color:var(--blue)}
+.tbl tfoot td{font-weight:800;background:var(--brand-light);color:var(--brand);padding:7px}
+.tbl tfoot td.vr{text-align:right}
+
+/* ─── INLINE EDIT ─── */
+.ei{width:100%;height:30px;border:1.5px solid var(--brand);border-radius:var(--radius);padding:0 7px;font-size:13px;background:var(--surface);color:var(--text)}
+.ei:focus{outline:none;box-shadow:0 0 0 3px rgba(84,91,36,.12)}
+.ib{width:27px;height:27px;border:none;background:transparent;cursor:pointer;border-radius:var(--radius);display:inline-flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;font-size:14px}
+.ib.edit{color:var(--text3)}.ib.edit:hover{background:var(--brand-light);color:var(--brand)}
+.ib.del{color:var(--text3)}.ib.del:hover{background:var(--danger-bg);color:var(--danger)}
+.ib.ok{background:var(--brand);color:var(--brand-bright)}.ib.ok:hover{background:var(--brand2)}
+.ib.cancel{background:var(--danger);color:#fff}
+
+/* ─── ADD ROW ─── */
+.add-row{display:flex;gap:5px;margin-top:.5rem;flex-wrap:wrap}
+.add-row input,.add-row select{height:34px;border:1.5px solid var(--border);border-radius:var(--radius);padding:0 8px;font-size:12px;background:var(--surface);color:var(--text);flex:1;min-width:70px;transition:border-color .15s}
+.add-row input:focus,.add-row select:focus{outline:none;border-color:var(--brand)}
+.add-row input[type=number]{max-width:110px;flex:0 0 110px}
+.btn-add{height:34px;padding:0 11px;background:var(--brand);color:var(--brand-bright);border:none;border-radius:var(--radius);font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.btn-add:hover{background:var(--brand2)}
+
+/* ─── BADGES ─── */
+.bdg{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800}
+.bdg.g{background:var(--brand-light);color:var(--brand)}
+.bdg.r{background:var(--danger-bg);color:var(--danger)}
+.bdg.b{background:var(--blue-bg);color:var(--blue)}
+.bdg.a{background:var(--warn-bg);color:var(--warn)}
+.bdg.p{background:#f0e6ff;color:#5a2d6e}
+
+/* ─── ALERTS ─── */
+.alrt{padding:9px 12px;border-radius:var(--radius);font-size:12px;margin-bottom:6px;border-left:3px solid}
+.alrt.ok{background:var(--brand-light);color:var(--brand2);border-color:var(--brand)}
+.alrt.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.alrt.danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger)}
+
+/* ─── PROGRESS ─── */
+.prog{background:var(--brand-light);border-radius:20px;height:7px;overflow:hidden;border:1px solid var(--border)}
+.prog-f{height:7px;border-radius:20px;transition:width .5s}
+
+/* ─── SIMULAÇÃO ─── */
+.sim-card{background:var(--brand);border-radius:var(--radius);padding:13px 15px;margin-top:.6rem}
+.sim-card p{font-size:10px;color:var(--brand-bright);font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.sim-card .big{font-size:22px;font-weight:800;color:var(--brand-bright)}
+.sim-card .sub{font-size:11px;color:var(--brand-accent);margin-top:5px}
+.sldr-wrap{margin-bottom:13px}
+.sldr-lbl{font-size:12px;color:var(--text2);display:flex;justify-content:space-between;margin-bottom:4px}
+.sldr-lbl span{font-weight:800;color:var(--brand)}
+input[type=range]{width:100%;accent-color:var(--brand)}
+
+/* ─── ANÁLISE ─── */
+.ind-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.7rem;margin-bottom:.7rem}
+.ind-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.9rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ind-card.accent-top{border-top:3px solid var(--brand-accent)}
+.score-bar{height:12px;border-radius:20px;overflow:hidden;background:var(--brand-light);border:1px solid var(--border);margin-bottom:6px}
+.score-fill{height:12px;border-radius:20px;transition:width .6s}
+
+/* ─── CONFIG ─── */
+.cfg-section{margin-bottom:.7rem}
+.cfg-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap}
+.cfg-row:last-child{border-bottom:none}
+.cfg-lbl{font-size:13px;font-weight:700;color:var(--text);min-width:150px}
+.cfg-desc{font-size:11px;color:var(--text3);margin-top:1px}
+.cfg-inp{height:34px;border:1.5px solid var(--border);border-radius:var(--radius);padding:0 9px;font-size:13px;background:var(--surface);color:var(--text);flex:1;min-width:140px;transition:border-color .15s}
+.cfg-inp:focus{outline:none;border-color:var(--brand)}
+.swatch{width:38px;height:38px;border-radius:var(--radius);cursor:pointer;border:2.5px solid transparent;transition:transform .15s,border-color .15s;box-shadow:0 1px 4px rgba(0,0,0,.15);flex-shrink:0}
+.swatch:hover{transform:scale(1.1)}
+.swatch.active{border-color:var(--brand-accent)!important;box-shadow:0 0 0 3px rgba(84,91,36,.25)}
+.theme-opt{padding:10px 12px;border-radius:var(--radius);border:2px solid var(--border);cursor:pointer;transition:all .15s;background:var(--surface);text-align:center;font-size:12px}
+.theme-opt:hover{border-color:var(--border2)}
+.theme-opt.active{border-color:var(--brand);background:var(--brand-light)}
+.btn-cfg{height:34px;padding:0 12px;border:none;border-radius:var(--radius);font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .15s;white-space:nowrap}
+.btn-cfg.primary{background:var(--brand);color:var(--brand-bright)}.btn-cfg.primary:hover{background:var(--brand2)}
+.btn-cfg.secondary{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}.btn-cfg.secondary:hover{background:var(--brand-light)}
+.btn-cfg.danger{background:transparent;color:var(--danger);border:1.5px solid var(--danger)}
+
+/* ─── CHART ─── */
+.ch-wrap{position:relative;width:100%}
+
+/* ─── COMPARE BARS ─── */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:.5rem}
+.cmp-item{padding:8px 12px;border-radius:var(--radius);text-align:center;font-size:12px;font-weight:800}
+.cmp-m{background:var(--brand);color:var(--brand-bright)}
+.cmp-c{background:#5a2d6e;color:#e8ccff}
+
+/* ─── FAMÍLIA PAINEL EXTRA ─── */
+.fam-tabs{display:flex;gap:3px;margin-bottom:.7rem}
+.fam-tab{flex:1;padding:7px 5px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--surface2);color:var(--text3);font-size:12px;font-weight:800;cursor:pointer;text-align:center;transition:all .15s}
+.fam-tab.active{background:var(--brand);color:var(--brand-bright);border-color:var(--brand)}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--brand);color:var(--brand-bright);padding:8px 18px;border-radius:30px;font-size:12px;font-weight:800;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.3);transition:opacity .3s;pointer-events:none;opacity:0}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:600px){
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .g2{grid-template-columns:1fr}
+  .top-nav{gap:1px}
+  .tn-btn{min-width:56px;font-size:9.5px}
+  .tn-btn i{font-size:16px}
+  .add-row input[type=number]{max-width:100%;flex:1}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HEADER -->
+<div class="hdr" id="appHdr">
+  <div class="hdr-l">
+    <div class="hdr-logo" id="hdrLogo"><i class="ti ti-leaf"></i></div>
+    <div>
+      <div class="hdr-title" id="hdrTitle">HIGIS — Orçamento Familiar</div>
+      <div class="hdr-sub" id="hdrSub">Marcelo &amp; Márcia · Petrolina, PE</div>
+    </div>
+  </div>
+  <div class="hdr-r" id="hdrDate"></div>
+  <button id="btn-install" style="display:none;height:30px;padding:0 11px;background:var(--brand-accent);color:var(--brand);border:none;border-radius:var(--radius);font-size:11px;font-weight:800;cursor:pointer;align-items:center;gap:4px;flex-shrink:0;margin-left:8px" title="Instalar app"><i class="ti ti-download" style="font-size:14px"></i>Instalar</button>
+</div>
+
+<!-- TOP NAV — 8 abas -->
+<nav class="top-nav">
+  <button class="tn-btn active" onclick="goPage('painel')" id="tn-painel"><i class="ti ti-home"></i>Painel</button>
+  <button class="tn-btn" onclick="goPage('lancamentos')" id="tn-lancamentos"><i class="ti ti-notes"></i>Lançamentos</button>
+  <button class="tn-btn" onclick="goPage('obrigacoes')" id="tn-obrigacoes"><i class="ti ti-credit-card"></i>Obrigações</button>
+  <button class="tn-btn" onclick="goPage('investimentos')" id="tn-investimentos"><i class="ti ti-trending-up"></i>Investimentos</button>
+  <button class="tn-btn" onclick="goPage('graficos')" id="tn-graficos"><i class="ti ti-chart-bar"></i>Gráficos</button>
+  <button class="tn-btn" onclick="goPage('simulacao')" id="tn-simulacao"><i class="ti ti-calculator"></i>Simulação</button>
+  <button class="tn-btn" onclick="goPage('analise')" id="tn-analise"><i class="ti ti-shield-check"></i>Análise</button>
+  <button class="tn-btn" onclick="goPage('config')" id="tn-config"><i class="ti ti-settings"></i>Config.</button>
+</nav>
+
+<!-- MONTH BAR (shared, hidden on config) -->
+<div class="month-bar" id="monthBar">
+  <select class="mb-sel" id="selYear"><option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option></select>
+  <select class="mb-sel" id="selMonth">
+    <option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option>
+    <option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option>
+    <option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option>
+    <option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option>
+  </select>
+  <button class="mb-btn primary" onclick="saveMonth()"><i class="ti ti-device-floppy"></i>Salvar mês</button>
+  <button class="mb-btn secondary" onclick="copyPrevMonth()"><i class="ti ti-copy"></i>Copiar anterior</button>
+  <span class="saved-ok" id="savedInd"></span>
+</div>
+
+<!-- PERSON BAR (shared, hidden on config) -->
+<div class="person-bar" id="personBar">
+  <button class="pb-btn pm" onclick="setPerson('marcelo')" id="pb-marcelo"><i class="ti ti-user" style="vertical-align:-2px;margin-right:3px"></i><span id="lbl-marcelo">Marcelo</span></button>
+  <button class="pb-btn" onclick="setPerson('marcia')" id="pb-marcia"><i class="ti ti-user" style="vertical-align:-2px;margin-right:3px"></i><span id="lbl-marcia">Márcia</span></button>
+  <button class="pb-btn" onclick="setPerson('familia')" id="pb-familia"><i class="ti ti-home-heart" style="vertical-align:-2px;margin-right:3px"></i>Família</button>
+</div>
+
+<!-- ══════════════════ PAINEL ══════════════════ -->
+<div class="page active" id="page-painel">
+  <div class="metrics" id="pn-metrics"></div>
+  <div class="g2" id="pn-body"></div>
+  <div id="pn-alerts"></div>
+</div>
+
+<!-- ══════════════════ LANÇAMENTOS ══════════════════ -->
+<div class="page" id="page-lancamentos">
+  <div class="card accent-top">
+    <div class="stl"><i class="ti ti-arrow-up" style="font-size:12px"></i>Receitas</div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>Descrição</th><th>Tipo</th><th style="text-align:right">Previsto</th><th style="text-align:right">Real</th><th style="width:72px"></th></tr></thead>
+        <tbody id="tb-rec"></tbody>
+        <tfoot><tr><td colspan="2"><b>TOTAL</b></td><td class="vr pos" id="rec-tp"></td><td class="vr pos" id="rec-tr"></td><td></td></tr></tfoot>
+      </table>
+    </div>
+    <div class="add-row">
+      <input type="text" id="ri-desc" placeholder="Descrição">
+      <select id="ri-tipo"><option value="Fixo">Fixo</option><option value="Variável">Variável</option><option value="Extra">Extra</option></select>
+      <input type="number" id="ri-prev" placeholder="Previsto" min="0" step="0.01">
+      <input type="number" id="ri-real" placeholder="Real" min="0" step="0.01">
+      <button class="btn-add" onclick="addRec()"><i class="ti ti-plus"></i>Add</button>
+    </div>
+  </div>
+
+  <div class="card accent-top">
+    <div class="stl"><i class="ti ti-arrow-down" style="font-size:12px"></i>Despesas Fixas</div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>Descrição</th><th>Categoria</th><th style="text-align:right">Previsto</th><th style="text-align:right">Real</th><th style="width:72px"></th></tr></thead>
+        <tbody id="tb-df"></tbody>
+        <tfoot><tr><td colspan="2"><b>TOTAL</b></td><td class="vr neg" id="df-tp"></td><td class="vr neg" id="df-tr"></td><td></td></tr></tfoot>
+      </table>
+    </div>
+    <div class="add-row">
+      <input type="text" id="df-desc" placeholder="Descrição">
+      <input type="text" id="df-cat" placeholder="Categoria">
+      <input type="number" id="df-prev" placeholder="Previsto" min="0" step="0.01">
+      <input type="number" id="df-real" placeholder="Real" min="0" step="0.01">
+      <button class="btn-add" onclick="addDF()"><i class="ti ti-plus"></i>Add</button>
+    </div>
+  </div>
+
+  <div class="card accent-top">
+    <div class="stl"><i class="ti ti-arrows-exchange" style="font-size:12px"></i>Despesas Variáveis</div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>Descrição</th><th>Categoria</th><th style="text-align:right">Previsto</th><th style="text-align:right">Real</th><th style="width:72px"></th></tr></thead>
+        <tbody id="tb-dv"></tbody>
+        <tfoot><tr><td colspan="2"><b>TOTAL</b></td><td class="vr neg" id="dv-tp"></td><td class="vr neg" id="dv-tr"></td><td></td></tr></tfoot>
+      </table>
+    </div>
+    <div class="add-row">
+      <input type="text" id="dv-desc" placeholder="Descrição">
+      <input type="text" id="dv-cat" placeholder="Categoria">
+      <input type="number" id="dv-prev" placeholder="Previsto" min="0" step="0.01">
+      <input type="number" id="dv-real" placeholder="Real" min="0" step="0.01">
+      <button class="btn-add" onclick="addDV()"><i class="ti ti-plus"></i>Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ OBRIGAÇÕES ══════════════════ -->
+<div class="page" id="page-obrigacoes">
+  <div class="card accent-top">
+    <div class="stl"><i class="ti ti-credit-card" style="font-size:12px"></i>Obrigações financeiras</div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>Descrição</th><th style="text-align:right">Parcela</th><th style="text-align:right">Nº Parcelas</th><th style="text-align:right">Total restante</th><th>Risco</th><th style="width:72px"></th></tr></thead>
+        <tbody id="tb-ob"></tbody>
+        <tfoot><tr><td><b>TOTAL/MÊS</b></td><td class="vr neg" id="ob-tot"></td><td colspan="3"></td><td></td></tr></tfoot>
+      </table>
+    </div>
+    <div class="add-row">
+      <input type="text" id="ob-desc" placeholder="Descrição" style="flex:2">
+      <input type="number" id="ob-parc" placeholder="Parcela" min="0" step="0.01">
+      <input type="number" id="ob-nparc" placeholder="Nº parcelas" min="1" max="480">
+      <button class="btn-add" onclick="addOb()"><i class="ti ti-plus"></i>Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ INVESTIMENTOS ══════════════════ -->
+<div class="page" id="page-investimentos">
+  <div class="g2">
+    <div class="card accent-top">
+      <div class="stl"><i class="ti ti-trending-up" style="font-size:12px"></i>Investimentos &amp; Poupança</div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>Descrição</th><th style="text-align:right">Previsto</th><th style="text-align:right">Real</th><th style="width:72px"></th></tr></thead>
+          <tbody id="tb-inv"></tbody>
+          <tfoot><tr><td><b>TOTAL</b></td><td class="vr bl" id="inv-tp"></td><td class="vr bl" id="inv-tr"></td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="add-row">
+        <input type="text" id="inv-desc" placeholder="Ativo / Descrição">
+        <input type="number" id="inv-prev" placeholder="Previsto" min="0" step="0.01">
+        <input type="number" id="inv-real" placeholder="Real" min="0" step="0.01">
+        <button class="btn-add" onclick="addInv()"><i class="ti ti-plus"></i>Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stl"><i class="ti ti-chart-pie" style="font-size:12px"></i>Distribuição</div>
+      <div class="ch-wrap" style="height:210px"><canvas id="ch-inv-pie"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ GRÁFICOS ══════════════════ -->
+<div class="page" id="page-graficos">
+  <div class="g2">
+    <div class="card accent-top">
+      <div class="stl"><i class="ti ti-chart-bar" style="font-size:12px"></i>Receitas × Despesas</div>
+      <div class="ch-wrap" style="height:210px"><canvas id="ch-rd"></canvas></div>
+    </div>
+    <div class="card accent-top">
+      <div class="stl"><i class="ti ti-chart-donut" style="font-size:12px"></i>Composição das despesas</div>
+      <div class="ch-wrap" style="height:210px"><canvas id="ch-desp-pie"></canvas></div>
+    </div>
+    <div class="card accent-top">
+      <div class="stl"><i class="ti ti-chart-line" style="font-size:12px"></i>Evolução patrimônio (12m)</div>
+      <div class="ch-wrap" style="height:190px"><canvas id="ch-patrim"></canvas></div>
+    </div>
+    <div class="card accent-top">
+      <div class="stl"><i class="ti ti-percentage" style="font-size:12px"></i>Comprometimento da renda (%)</div>
+      <div class="ch-wrap" style="height:190px"><canvas id="ch-comp"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SIMULAÇÃO ══════════════════ -->
+<div class="page" id="page-simulacao">
+  <div class="g2">
+    <div class="card accent-top">
+      <div class="stl"><i class="ti ti-coin" style="font-size:12px"></i>Meta de economia — juros compostos</div>
+      <div class="sldr-wrap"><div class="sldr-lbl">Meta mensal <span id="sm1-out">R$ 500</span></div><input type="range" id="sm1" min="0" max="5000" step="50" value="500" oninput="runSim1()"></div>
+      <div class="sldr-wrap"><div class="sldr-lbl">Prazo <span id="sm2-out">12 meses</span></div><input type="range" id="sm2" min="1" max="120" step="1" value="12" oninput="runSim1()"></div>
+      <div class="sldr-wrap"><div class="sldr-lbl">Rendimento a.a. <span id="sm3-out">10,0%</span></div><input type="range" id="sm3" min="0" max="25" step="0.5" value="10" oninput="runSim1()"></div>
+      <div class="sim-card" id="sim-r1"></div>
+    </div>
+    <div class="card accent-top">
+      <div class="stl"><i class="ti ti-adjustments" style="font-size:12px"></i>Cenário de receita e despesa</div>
+      <div class="sldr-wrap"><div class="sldr-lbl">Variação receita <span id="sc1-out">0%</span></div><input type="range" id="sc1" min="-50" max="100" step="5" value="0" oninput="runSimCen()"></div>
+      <div class="sldr-wrap"><div class="sldr-lbl">Variação despesas <span id="sc2-out">0%</span></div><input type="range" id="sc2" min="-30" max="50" step="5" value="0" oninput="runSimCen()"></div>
+      <div class="sim-card" id="sim-cen"></div>
+    </div>
+    <div class="card accent-top">
+      <div class="stl"><i class="ti ti-cash" style="font-size:12px"></i>Quitação de dívida</div>
+      <div class="sldr-wrap"><div class="sldr-lbl">Valor da dívida <span id="sd1-out">R$ 10.000</span></div><input type="range" id="sd1" min="1000" max="200000" step="1000" value="10000" oninput="runSimDiv()"></div>
+      <div class="sldr-wrap"><div class="sldr-lbl">Juros ao mês <span id="sd2-out">2,0%</span></div><input type="range" id="sd2" min="0.5" max="15" step="0.5" value="2" oninput="runSimDiv()"></div>
+      <div class="sldr-wrap"><div class="sldr-lbl">Parcela mensal <span id="sd3-out">R$ 500</span></div><input type="range" id="sd3" min="100" max="10000" step="100" value="500" oninput="runSimDiv()"></div>
+      <div class="sim-card" id="sim-div"></div>
+    </div>
+    <div class="card accent-top">
+      <div class="stl"><i class="ti ti-lifebuoy" style="font-size:12px"></i>Reserva de emergência</div>
+      <div class="sldr-wrap"><div class="sldr-lbl">Despesas mensais <span id="se1-out">R$ 3.000</span></div><input type="range" id="se1" min="500" max="30000" step="500" value="3000" oninput="runSimEmg()"></div>
+      <div class="sldr-wrap"><div class="sldr-lbl">Guardar por mês <span id="se2-out">R$ 500</span></div><input type="range" id="se2" min="100" max="5000" step="100" value="500" oninput="runSimEmg()"></div>
+      <div class="sim-card" id="sim-emg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ ANÁLISE ══════════════════ -->
+<div class="page" id="page-analise">
+  <div class="ind-grid" id="ind-grid"></div>
+  <div class="card accent-top" style="margin-bottom:.7rem" id="risk-card"></div>
+  <div class="card accent-top" id="score-card"></div>
+</div>
+
+<!-- ══════════════════ CONFIG ══════════════════ -->
+<div class="page" id="page-config">
+
+  <!-- Identidade -->
+  <div class="card accent-top cfg-section">
+    <div class="stl"><i class="ti ti-id" style="font-size:12px"></i>Identidade do app</div>
+    <div class="cfg-row"><div><div class="cfg-lbl">Título principal</div></div><input type="text" class="cfg-inp" id="cfg-title" value="HIGIS — Orçamento Familiar"></div>
+    <div class="cfg-row"><div><div class="cfg-lbl">Subtítulo / slogan</div></div><input type="text" class="cfg-inp" id="cfg-sub" value="Marcelo &amp; Márcia · Petrolina, PE"></div>
+    <div class="cfg-row"><div><div class="cfg-lbl">Nome — Aba 1</div></div><input type="text" class="cfg-inp" id="cfg-n1" value="Marcelo"></div>
+    <div class="cfg-row"><div><div class="cfg-lbl">Nome — Aba 2</div></div><input type="text" class="cfg-inp" id="cfg-n2" value="Márcia"></div>
+    <div style="margin-top:.6rem"><button class="btn-cfg primary" onclick="saveIdent()"><i class="ti ti-check"></i>Salvar identidade</button></div>
+  </div>
+
+  <!-- Logo -->
+  <div class="card accent-top cfg-section">
+    <div class="stl"><i class="ti ti-photo" style="font-size:12px"></i>Logomarca / Foto</div>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start">
+      <div style="flex:1;min-width:200px">
+        <div class="cfg-row"><div class="cfg-lbl">Tipo</div>
+          <select class="cfg-inp" id="logo-type" onchange="syncLogoType()">
+            <option value="icon">Ícone</option><option value="image">Imagem / Foto</option><option value="text">Iniciais</option>
+          </select>
+        </div>
+        <div id="logo-icon-row" class="cfg-row"><div class="cfg-lbl">Ícone Tabler</div>
+          <div style="display:flex;gap:5px;align-items:center;flex:1">
+            <input type="text" class="cfg-inp" id="logo-icon" value="ti-leaf" oninput="previewLogo()" style="flex:1">
+            <a href="https://tabler.io/icons" target="_blank" style="font-size:10px;color:var(--brand);white-space:nowrap">Ver ↗</a>
+          </div>
+        </div>
+        <div id="logo-img-row" class="cfg-row" style="display:none"><div class="cfg-lbl">Upload foto</div>
+          <input type="file" accept="image/*" id="logo-file" onchange="handleLogoFile(event)" style="font-size:12px;flex:1">
+        </div>
+        <div id="logo-text-row" class="cfg-row" style="display:none"><div class="cfg-lbl">Iniciais</div>
+          <input type="text" class="cfg-inp" id="logo-txt" value="HG" maxlength="3" oninput="previewLogo()" style="max-width:80px">
+        </div>
+        <button class="btn-cfg primary" style="margin-top:.5rem" onclick="applyLogo()"><i class="ti ti-check"></i>Aplicar logo</button>
+      </div>
+      <div style="text-align:center;flex-shrink:0">
+        <div style="font-size:9px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Prévia</div>
+        <div id="logo-prev" style="width:58px;height:58px;background:var(--brand-accent);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;overflow:hidden;border:2px solid var(--brand)">
+          <i class="ti ti-leaf" style="font-size:26px;color:var(--brand)"></i>
+        </div>
+        <div style="font-size:10px;color:var(--text3)">No cabeçalho</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cores -->
+  <div class="card accent-top cfg-section">
+    <div class="stl"><i class="ti ti-palette" style="font-size:12px"></i>Paleta de cores</div>
+    <div style="margin-bottom:.8rem">
+      <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Paletas rápidas</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap" id="swatches">
+        <div class="swatch active" style="background:linear-gradient(135deg,#545b24 50%,#d5c15d 50%)" data-b="#545b24" data-a="#d5c15d" data-l="#f2efbb" data-br="#f1eb89" data-dk="#3d4219" data-bg="#f5f3e0" title="HIGIS Original" onclick="applyPal(this)"></div>
+        <div class="swatch" style="background:linear-gradient(135deg,#1D9E75 50%,#9FE1CB 50%)" data-b="#1D9E75" data-a="#9FE1CB" data-l="#E1F5EE" data-br="#b9f6ca" data-dk="#0F6E56" data-bg="#f0faf6" title="Verde Premium" onclick="applyPal(this)"></div>
+        <div class="swatch" style="background:linear-gradient(135deg,#185FA5 50%,#85B7EB 50%)" data-b="#185FA5" data-a="#85B7EB" data-l="#E6F1FB" data-br="#d6eaf8" data-dk="#0C447C" data-bg="#f0f5fb" title="Azul Corporativo" onclick="applyPal(this)"></div>
+        <div class="swatch" style="background:linear-gradient(135deg,#7F77DD 50%,#AFA9EC 50%)" data-b="#7F77DD" data-a="#AFA9EC" data-l="#EEEDFE" data-br="#e0deff" data-dk="#534AB7" data-bg="#f5f4ff" title="Roxo" onclick="applyPal(this)"></div>
+        <div class="swatch" style="background:linear-gradient(135deg,#993C1D 50%,#F0997B 50%)" data-b="#993C1D" data-a="#F0997B" data-l="#FAECE7" data-br="#fdddd5" data-dk="#712B13" data-bg="#fdf5f2" title="Terracota" onclick="applyPal(this)"></div>
+        <div class="swatch" style="background:linear-gradient(135deg,#444441 50%,#B4B2A9 50%)" data-b="#444441" data-a="#B4B2A9" data-l="#F1EFE8" data-br="#e8e6de" data-dk="#2C2C2A" data-bg="#f5f4f1" title="Grafite" onclick="applyPal(this)"></div>
+        <div class="swatch" style="background:linear-gradient(135deg,#1a5276 50%,#d5c15d 50%)" data-b="#1a5276" data-a="#d5c15d" data-l="#d6eaf8" data-br="#aed6f1" data-dk="#0e3550" data-bg="#eef5fb" title="Azul & Dourado" onclick="applyPal(this)"></div>
+        <div class="swatch" style="background:linear-gradient(135deg,#2e4a1e 50%,#a8c26a 50%)" data-b="#2e4a1e" data-a="#a8c26a" data-l="#e8f5d8" data-br="#d4edaa" data-dk="#1a2e10" data-bg="#f2f8ea" title="Floresta" onclick="applyPal(this)"></div>
+      </div>
+    </div>
+    <div class="cfg-row"><div class="cfg-lbl">Cor principal</div>
+      <div style="display:flex;gap:5px;align-items:center">
+        <input type="color" id="cp-brand" value="#545b24" style="width:38px;height:34px;border-radius:var(--radius);border:1.5px solid var(--border);cursor:pointer;padding:2px" oninput="syncHex('brand')">
+        <input type="text" class="cfg-inp" id="ch-brand" value="#545b24" style="font-family:monospace;max-width:90px" oninput="syncCol('brand')">
+      </div>
+    </div>
+    <div class="cfg-row"><div class="cfg-lbl">Cor de destaque</div>
+      <div style="display:flex;gap:5px;align-items:center">
+        <input type="color" id="cp-accent" value="#d5c15d" style="width:38px;height:34px;border-radius:var(--radius);border:1.5px solid var(--border);cursor:pointer;padding:2px" oninput="syncHex('accent')">
+        <input type="text" class="cfg-inp" id="ch-accent" value="#d5c15d" style="font-family:monospace;max-width:90px" oninput="syncCol('accent')">
+      </div>
+    </div>
+    <div class="cfg-row"><div class="cfg-lbl">Fundo suave</div>
+      <div style="display:flex;gap:5px;align-items:center">
+        <input type="color" id="cp-light" value="#f2efbb" style="width:38px;height:34px;border-radius:var(--radius);border:1.5px solid var(--border);cursor:pointer;padding:2px" oninput="syncHex('light')">
+        <input type="text" class="cfg-inp" id="ch-light" value="#f2efbb" style="font-family:monospace;max-width:90px" oninput="syncCol('light')">
+      </div>
+    </div>
+    <div class="cfg-row"><div class="cfg-lbl">Fundo geral</div>
+      <div style="display:flex;gap:5px;align-items:center">
+        <input type="color" id="cp-bg" value="#f5f3e0" style="width:38px;height:34px;border-radius:var(--radius);border:1.5px solid var(--border);cursor:pointer;padding:2px" oninput="syncHex('bg')">
+        <input type="text" class="cfg-inp" id="ch-bg" value="#f5f3e0" style="font-family:monospace;max-width:90px" oninput="syncCol('bg')">
+      </div>
+    </div>
+    <!-- Live preview -->
+    <div style="margin-top:.8rem;border-radius:var(--radius-lg);overflow:hidden;border:1.5px solid var(--border)">
+      <div style="background:var(--brand);padding:10px 14px;display:flex;align-items:center;gap:9px">
+        <div style="width:30px;height:30px;background:var(--brand-accent);border-radius:6px;display:flex;align-items:center;justify-content:center"><i class="ti ti-leaf" style="color:var(--brand);font-size:16px"></i></div>
+        <div><div style="color:#fff;font-weight:800;font-size:13px">HIGIS — Prévia</div><div style="color:var(--brand-bright);font-size:10px;font-style:italic">Cabeçalho do app</div></div>
+      </div>
+      <div style="background:var(--surface2);padding:8px 14px;display:flex;gap:7px;align-items:center">
+        <button style="padding:5px 10px;background:var(--brand);color:var(--brand-bright);border:none;border-radius:5px;font-size:11px;font-weight:800;cursor:default">Botão</button>
+        <span style="padding:2px 8px;background:var(--brand-light);color:var(--brand);border-radius:20px;font-size:10px;font-weight:800">Badge</span>
+        <div style="flex:1;background:var(--brand);height:6px;border-radius:20px"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:7px;margin-top:.7rem;flex-wrap:wrap">
+      <button class="btn-cfg primary" onclick="applyColors()"><i class="ti ti-check"></i>Aplicar cores</button>
+      <button class="btn-cfg secondary" onclick="resetColors()"><i class="ti ti-refresh"></i>Restaurar HIGIS</button>
+    </div>
+  </div>
+
+  <!-- Tema -->
+  <div class="card accent-top cfg-section">
+    <div class="stl"><i class="ti ti-sun" style="font-size:12px"></i>Tema visual</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px">
+      <div class="theme-opt active" id="th-light" onclick="setTheme('light')"><div style="font-size:20px;margin-bottom:3px">☀️</div><div style="font-weight:700">Claro</div><div style="font-size:10px;color:var(--text3)">Fundo creme</div></div>
+      <div class="theme-opt" id="th-dark" onclick="setTheme('dark')"><div style="font-size:20px;margin-bottom:3px">🌙</div><div style="font-weight:700">Escuro</div><div style="font-size:10px;color:var(--text3)">Modo noturno</div></div>
+      <div class="theme-opt" id="th-auto" onclick="setTheme('auto')"><div style="font-size:20px;margin-bottom:3px">⚙️</div><div style="font-weight:700">Automático</div><div style="font-size:10px;color:var(--text3)">Segue sistema</div></div>
+    </div>
+  </div>
+
+  <!-- Dados -->
+  <div class="card cfg-section">
+    <div class="stl"><i class="ti ti-database" style="font-size:12px"></i>Dados &amp; Backup</div>
+    <div class="cfg-row">
+      <div><div class="cfg-lbl">Exportar backup</div><div class="cfg-desc">JSON com todos os dados</div></div>
+      <button class="btn-cfg primary" onclick="exportData()"><i class="ti ti-download"></i>Exportar</button>
+    </div>
+    <div class="cfg-row">
+      <div><div class="cfg-lbl">Importar backup</div><div class="cfg-desc">Restaurar de JSON</div></div>
+      <div><input type="file" id="imp-file" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn-cfg primary" onclick="document.getElementById('imp-file').click()"><i class="ti ti-upload"></i>Importar</button></div>
+    </div>
+    <div class="cfg-row">
+      <div><div class="cfg-lbl" style="color:var(--danger)">Redefinir dados</div><div class="cfg-desc">Restaura lançamentos originais</div></div>
+      <button class="btn-cfg danger" onclick="resetData()"><i class="ti ti-trash"></i>Redefinir</button>
+    </div>
+  </div>
+
+  <!-- Sobre -->
+  <div style="background:var(--brand);border-radius:var(--radius-lg);padding:14px 18px;display:flex;align-items:center;gap:13px">
+    <div id="about-logo" style="width:46px;height:46px;background:var(--brand-accent);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-leaf" style="font-size:23px;color:var(--brand)"></i></div>
+    <div>
+      <div style="font-size:14px;font-weight:800;color:var(--brand-bright)">HIGIS — Cuidando de Você</div>
+      <div style="font-size:10px;color:var(--brand-accent);margin-top:2px">Orçamento Familiar v4.0 · Petrolina, PE</div>
+      <div style="font-size:11px;color:var(--brand-light);margin-top:4px;font-style:italic">"O essencial, finalmente, ganhou protagonismo."</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════
+// DEFAULTS — dados da planilha
+// ═══════════════════════════════════════════════════════
+const DEF = {
+  marcelo: {
+    receitas:[
+      {desc:'Salário Marcelo',tipo:'Fixo',prev:2400,real:2400},
+      {desc:'ADM de Aluguéis',tipo:'Fixo',prev:500,real:500},
+      {desc:'AIRBNB',tipo:'Variável',prev:2200,real:2200},
+    ],
+    despFixas:[
+      {desc:'Empréstimo',cat:'Adm. Casa',prev:1825.71,real:1825.71},
+      {desc:'Condomínio',cat:'Adm. Casa',prev:50,real:50},
+      {desc:'Água (×2)',cat:'Adm. Casa',prev:85.92,real:171.84},
+      {desc:'Luz (3 padrões)',cat:'Adm. Casa',prev:85.40,real:85.40},
+      {desc:'Internet + 2 celulares',cat:'Adm. Casa',prev:210,real:210},
+      {desc:'Supermercado',cat:'Adm. Casa',prev:916.44,real:916.44},
+      {desc:'Saúde',cat:'Saúde',prev:2079.44,real:2079.44},
+      {desc:'Celular Marcelo TIM',cat:'Pessoal',prev:43.73,real:43.73},
+      {desc:'Van escolar',cat:'Transporte',prev:330,real:330},
+      {desc:'Netflix',cat:'Diversas',prev:57.80,real:57.80},
+      {desc:'Meli+',cat:'Diversas',prev:49.80,real:49.80},
+      {desc:'Familhão',cat:'Diversas',prev:20,real:20},
+      {desc:'Escavador',cat:'Diversas',prev:10,real:10},
+      {desc:'Nu Mensalidade',cat:'Diversas',prev:49,real:49},
+    ],
+    despVar:[
+      {desc:'Lazer',cat:'Lazer',prev:227.72,real:227.72},
+      {desc:'Cartão BB',cat:'Cartões',prev:2995.20,real:2995.20},
+      {desc:'Cartão NU',cat:'Cartões',prev:0,real:0},
+    ],
+    obrigacoes:[
+      {desc:'Empréstimo pessoal',parc:1825.71,nparc:12},
+    ],
+    investimentos:[
+      {desc:'Educação Financeira – Jena',prev:650,real:650},
+      {desc:'Educação Impactar',prev:2199.70,real:2199.70},
+      {desc:'Poupança',prev:290.40,real:290.40},
+      {desc:'Cripto',prev:1261.28,real:1261.28},
+      {desc:'Depósito Interbancário BB',prev:7033.81,real:7033.81},
+      {desc:'Caixinhas NU',prev:639.02,real:639.02},
+      {desc:'Cashback NU',prev:76.46,real:76.46},
+      {desc:'Meli Dólar',prev:38.77,real:38.77},
+    ],
+  },
+  marcia: {
+    receitas:[
+      {desc:'Salário Márcia (Claro)',tipo:'Fixo',prev:7951.58,real:4503.43},
+    ],
+    despFixas:[
+      {desc:'Celular Márcia Claro',cat:'Pessoal',prev:82.61,real:82.61},
+    ],
+    despVar:[],
+    obrigacoes:[],
+    investimentos:[],
+  },
+};
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let person = 'marcelo';
+let page = 'painel';
+let charts = {};
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+// Config defaults
+const DEF_CFG = {
+  title:'HIGIS — Orçamento Familiar',sub:'Marcelo & Márcia · Petrolina, PE',
+  n1:'Marcelo',n2:'Márcia',
+  logoType:'icon',logoIcon:'ti-leaf',logoText:'HG',logoImg:'',
+  brand:'#545b24',accent:'#d5c15d',light:'#f2efbb',bright:'#f1eb89',dark:'#3d4219',bg:'#f5f3e0',
+  theme:'light'
+};
+
+// ─── helpers ───────────────────────────────────────────
+const ls = (k,d) => { try{const v=localStorage.getItem(k);return v?JSON.parse(v):JSON.parse(JSON.stringify(d));}catch{return JSON.parse(JSON.stringify(d));} };
+const ss = (k,v) => { try{localStorage.setItem(k,JSON.stringify(v));}catch{} };
+const fmt = v => 'R$ '+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtS = v => (v<0?'− ':'')+fmt(v);
+const toast = msg => {
+  const t=document.getElementById('toast');
+  t.textContent='✓ '+msg; t.style.opacity='1';
+  clearTimeout(t._t); t._t=setTimeout(()=>t.style.opacity='0',2400);
+};
+
+function monthKey(p){ return `hg4_${p}_${selY()}_${selM()}`; }
+function selY(){ return document.getElementById('selYear').value; }
+function selM(){ return document.getElementById('selMonth').value; }
+function getD(p){ return ls(monthKey(p), DEF[p]||DEF.marcelo); }
+function setD(p,d){ ss(monthKey(p),d); }
+
+// ═══════════════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════════════
+function goPage(p){
+  page=p;
+  document.querySelectorAll('.tn-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tn-'+p).classList.add('active');
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  // config hides person/month bar
+  const isConfig = p==='config';
+  document.getElementById('monthBar').style.display = isConfig?'none':'flex';
+  document.getElementById('personBar').style.display = isConfig?'none':'flex';
+  if(!isConfig){ updateSavedInd(); render(); }
+  else { syncCfgUI(); }
+  // sims don't need person
+  if(p==='simulacao'){ runSim1();runSimCen();runSimDiv();runSimEmg(); }
+}
+
+function setPerson(p){
+  person=p;
+  ['marcelo','marcia','familia'].forEach(x=>{
+    const b=document.getElementById('pb-'+x);
+    b.className='pb-btn'+(x==='marcelo'&&p==='marcelo'?' pm':x==='marcia'&&p==='marcia'?' pc':x==='familia'&&p==='familia'?' pf':'');
+  });
+  updateSavedInd();
+  render();
+}
+
+function onMonthChange(){ updateSavedInd(); render(); }
+
+function updateSavedInd(){
+  const el=document.getElementById('savedInd');
+  if(person==='familia'){ el.innerHTML=''; return; }
+  el.innerHTML = localStorage.getItem(monthKey(person))
+    ? '<i class="ti ti-circle-check" style="color:var(--brand)"></i>Salvo' : '';
+}
+
+// ═══════════════════════════════════════════════════════
+// SAVE / COPY
+// ═══════════════════════════════════════════════════════
+function saveMonth(){
+  if(person==='familia'){ toast('Salve individualmente para Marcelo e Márcia.'); return; }
+  setD(person, getD(person));
+  updateSavedInd();
+  toast('Mês salvo!');
+}
+
+function copyPrevMonth(){
+  if(person==='familia'){ toast('Selecione Marcelo ou Márcia.'); return; }
+  let mo=parseInt(selM()), yr=parseInt(selY());
+  if(mo===0){mo=11;yr--;}else mo--;
+  const k=`hg4_${person}_${yr}_${mo}`;
+  const prev=localStorage.getItem(k);
+  if(!prev){ toast('Nenhum dado salvo no mês anterior.'); return; }
+  setD(person,JSON.parse(prev));
+  render(); toast('Dados copiados do mês anterior!');
+}
+
+// ═══════════════════════════════════════════════════════
+// TOTALS
+// ═══════════════════════════════════════════════════════
+function tots(d){
+  const rP=d.receitas.reduce((s,x)=>s+x.prev,0);
+  const rR=d.receitas.reduce((s,x)=>s+x.real,0);
+  const dfP=d.despFixas.reduce((s,x)=>s+x.prev,0);
+  const dfR=d.despFixas.reduce((s,x)=>s+x.real,0);
+  const dvP=d.despVar.reduce((s,x)=>s+x.prev,0);
+  const dvR=d.despVar.reduce((s,x)=>s+x.real,0);
+  const iP=d.investimentos.reduce((s,x)=>s+x.prev,0);
+  const iR=d.investimentos.reduce((s,x)=>s+x.real,0);
+  const oT=d.obrigacoes.reduce((s,x)=>s+x.parc,0);
+  const despP=dfP+dvP; const despR=dfR+dvR;
+  return {rP,rR,dfP,dfR,dvP,dvR,iP,iR,oT,despP,despR,
+    sP:rP-despP-iP, sR:rR-despR-iR,
+    pct:rR>0?Math.round(despR/rR*100):0};
+}
+
+// ═══════════════════════════════════════════════════════
+// MASTER RENDER
+// ═══════════════════════════════════════════════════════
+function render(){
+  if(person==='familia'){ renderFamilia(); return; }
+  const d=getD(person);
+  if(page==='painel') renderPainel(d);
+  if(page==='lancamentos') renderLanc(d);
+  if(page==='obrigacoes') renderOb(d);
+  if(page==='investimentos') renderInv(d);
+  if(page==='graficos') renderGraf(d);
+  if(page==='analise') renderAnalise(d);
+}
+
+// ═══════════════════════════════════════════════════════
+// PAINEL
+// ═══════════════════════════════════════════════════════
+function renderPainel(d){
+  const t=tots(d);
+  document.getElementById('pn-metrics').innerHTML=`
+    <div class="mc"><div class="mc-l">Receita Prevista</div><div class="mc-v y">${fmt(t.rP)}</div></div>
+    <div class="mc"><div class="mc-l">Receita Real</div><div class="mc-v g">${fmt(t.rR)}</div></div>
+    <div class="mc"><div class="mc-l">Despesas</div><div class="mc-v r">${fmt(t.despR)}</div></div>
+    <div class="mc"><div class="mc-l">Investimentos</div><div class="mc-v b">${fmt(t.iR)}</div></div>
+    <div class="mc"><div class="mc-l">Obrigações/mês</div><div class="mc-v r">${fmt(t.oT)}</div></div>
+    <div class="mc"><div class="mc-l">Saldo Livre</div><div class="mc-v ${t.sR>=0?'g':'r'}">${fmtS(t.sR)}</div></div>
+  `;
+  document.getElementById('pn-body').innerHTML=`
+    <div class="card accent-top">
+      <div class="stl"><i class="ti ti-list" style="font-size:11px"></i>Previsto × Real</div>
+      <table class="tbl"><thead><tr><th>Item</th><th style="text-align:right">Previsto</th><th style="text-align:right">Real</th></tr></thead>
+      <tbody>
+        <tr><td>Receita</td><td class="vr pos">${fmt(t.rP)}</td><td class="vr pos">${fmt(t.rR)}</td></tr>
+        <tr><td>Desp. Fixas</td><td class="vr neg">${fmt(t.dfP)}</td><td class="vr neg">${fmt(t.dfR)}</td></tr>
+        <tr><td>Desp. Variáveis</td><td class="vr neg">${fmt(t.dvP)}</td><td class="vr neg">${fmt(t.dvR)}</td></tr>
+        <tr><td>Investimentos</td><td class="vr bl">${fmt(t.iP)}</td><td class="vr bl">${fmt(t.iR)}</td></tr>
+      </tbody>
+      <tfoot><tr><td><b>Saldo</b></td><td class="vr ${t.sP>=0?'pos':'neg'}">${fmtS(t.sP)}</td><td class="vr ${t.sR>=0?'pos':'neg'}">${fmtS(t.sR)}</td></tr></tfoot>
+      </table>
+      <div class="prog" style="margin-top:8px"><div class="prog-f" style="width:${Math.min(100,t.pct)}%;background:${t.pct>70?'var(--danger)':t.pct>50?'var(--brand-accent)':'var(--brand)'}"></div></div>
+      <div style="font-size:10px;color:var(--text3);margin-top:3px">${t.pct}% da renda comprometida</div>
+    </div>
+    <div class="card accent-top">
+      <div class="stl"><i class="ti ti-tag" style="font-size:11px"></i>Despesas por categoria</div>
+      <table class="tbl"><thead><tr><th>Categoria</th><th style="text-align:right">Real</th></tr></thead>
+      <tbody>${catRows(d)}</tbody></table>
+    </div>
+  `;
+  const al=[];
+  if(t.sR<0) al.push({c:'danger',m:'⚠ Saldo negativo! Despesas superam a receita.'});
+  if(t.pct>70) al.push({c:'danger',m:`Comprometimento em ${t.pct}% — acima de 70%.`});
+  else if(t.pct>50) al.push({c:'warn',m:`Comprometimento em ${t.pct}% — atenção.`});
+  else al.push({c:'ok',m:`✓ Finanças equilibradas. Saldo: ${fmt(t.sR)}`});
+  if(t.rR<t.rP) al.push({c:'warn',m:`Receita real ${fmt(t.rR)} abaixo do previsto ${fmt(t.rP)}.`});
+  document.getElementById('pn-alerts').innerHTML=al.map(a=>`<div class="alrt ${a.c}">${a.m}</div>`).join('');
+}
+
+function catRows(d){
+  const cats={};
+  [...d.despFixas,...d.despVar].forEach(x=>{
+    if(!cats[x.cat]) cats[x.cat]=0;
+    cats[x.cat]+=x.real;
+  });
+  return Object.entries(cats).map(([c,v])=>`<tr><td>${c}</td><td class="vr neg">${fmt(v)}</td></tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// LANÇAMENTOS
+// ═══════════════════════════════════════════════════════
+function renderLanc(d){
+  renderRecTable(d);
+  renderDFTable(d);
+  renderDVTable(d);
+}
+
+// ── Receitas ──
+function renderRecTable(d){
+  document.getElementById('tb-rec').innerHTML = d.receitas.map((r,i)=>`
+    <tr id="rr-${i}">
+      <td>${r.desc}</td>
+      <td><span class="bdg ${r.tipo==='Fixo'?'g':r.tipo==='Variável'?'a':'p'}">${r.tipo}</span></td>
+      <td class="vr pos">${fmt(r.prev)}</td>
+      <td class="vr pos">${fmt(r.real)}</td>
+      <td style="white-space:nowrap"><button class="ib edit" onclick="editR(${i})" title="Editar"><i class="ti ti-pencil"></i></button><button class="ib del" onclick="delR(${i})" title="Excluir"><i class="ti ti-trash"></i></button></td>
+    </tr>`).join('');
+  const d2=getD(person);
+  document.getElementById('rec-tp').textContent=fmt(d2.receitas.reduce((s,x)=>s+x.prev,0));
+  document.getElementById('rec-tr').textContent=fmt(d2.receitas.reduce((s,x)=>s+x.real,0));
+}
+
+function editR(i){
+  const d=getD(person),r=d.receitas[i];
+  document.getElementById('rr-'+i).innerHTML=`
+    <td><input class="ei" id="er-d-${i}" value="${r.desc}"></td>
+    <td><select class="ei" id="er-t-${i}"><option${r.tipo==='Fixo'?' selected':''}>Fixo</option><option${r.tipo==='Variável'?' selected':''}>Variável</option><option${r.tipo==='Extra'?' selected':''}>Extra</option></select></td>
+    <td><input class="ei" type="number" id="er-p-${i}" value="${r.prev}" step="0.01"></td>
+    <td><input class="ei" type="number" id="er-r-${i}" value="${r.real}" step="0.01"></td>
+    <td style="white-space:nowrap"><button class="ib ok" onclick="saveR(${i})"><i class="ti ti-check"></i></button><button class="ib cancel" onclick="renderLanc(getD(person))"><i class="ti ti-x"></i></button></td>`;
+}
+function saveR(i){
+  const d=getD(person);
+  d.receitas[i]={desc:document.getElementById(`er-d-${i}`).value,tipo:document.getElementById(`er-t-${i}`).value,prev:+document.getElementById(`er-p-${i}`).value||0,real:+document.getElementById(`er-r-${i}`).value||0};
+  setD(person,d); renderLanc(d); toast('Receita salva!');
+}
+function delR(i){ if(!confirm('Excluir?'))return; const d=getD(person); d.receitas.splice(i,1); setD(person,d); renderLanc(d); }
+function addRec(){
+  const desc=document.getElementById('ri-desc').value.trim(); if(!desc)return;
+  const d=getD(person);
+  d.receitas.push({desc,tipo:document.getElementById('ri-tipo').value,prev:+document.getElementById('ri-prev').value||0,real:+document.getElementById('ri-real').value||0});
+  setD(person,d); ['ri-desc','ri-prev','ri-real'].forEach(id=>document.getElementById(id).value=''); renderLanc(d); toast('Receita adicionada!');
+}
+
+// ── Desp. Fixas ──
+function renderDFTable(d){
+  document.getElementById('tb-df').innerHTML=d.despFixas.map((r,i)=>`
+    <tr id="df-${i}">
+      <td>${r.desc}</td><td><span class="bdg g">${r.cat}</span></td>
+      <td class="vr neg">${fmt(r.prev)}</td><td class="vr neg">${fmt(r.real)}</td>
+      <td style="white-space:nowrap"><button class="ib edit" onclick="editDF(${i})"><i class="ti ti-pencil"></i></button><button class="ib del" onclick="delDF(${i})"><i class="ti ti-trash"></i></button></td>
+    </tr>`).join('');
+  document.getElementById('df-tp').textContent=fmt(d.despFixas.reduce((s,x)=>s+x.prev,0));
+  document.getElementById('df-tr').textContent=fmt(d.despFixas.reduce((s,x)=>s+x.real,0));
+}
+function editDF(i){
+  const d=getD(person),r=d.despFixas[i];
+  document.getElementById('df-'+i).innerHTML=`
+    <td><input class="ei" id="edf-d-${i}" value="${r.desc}"></td>
+    <td><input class="ei" id="edf-c-${i}" value="${r.cat}"></td>
+    <td><input class="ei" type="number" id="edf-p-${i}" value="${r.prev}" step="0.01"></td>
+    <td><input class="ei" type="number" id="edf-r-${i}" value="${r.real}" step="0.01"></td>
+    <td style="white-space:nowrap"><button class="ib ok" onclick="saveDF(${i})"><i class="ti ti-check"></i></button><button class="ib cancel" onclick="renderLanc(getD(person))"><i class="ti ti-x"></i></button></td>`;
+}
+function saveDF(i){
+  const d=getD(person);
+  d.despFixas[i]={desc:document.getElementById(`edf-d-${i}`).value,cat:document.getElementById(`edf-c-${i}`).value,prev:+document.getElementById(`edf-p-${i}`).value||0,real:+document.getElementById(`edf-r-${i}`).value||0};
+  setD(person,d); renderLanc(d); toast('Despesa salva!');
+}
+function delDF(i){ if(!confirm('Excluir?'))return; const d=getD(person); d.despFixas.splice(i,1); setD(person,d); renderLanc(d); }
+function addDF(){
+  const desc=document.getElementById('df-desc').value.trim(); if(!desc)return;
+  const d=getD(person);
+  d.despFixas.push({desc,cat:document.getElementById('df-cat').value||'Geral',prev:+document.getElementById('df-prev').value||0,real:+document.getElementById('df-real').value||0});
+  setD(person,d); ['df-desc','df-cat','df-prev','df-real'].forEach(id=>document.getElementById(id).value=''); renderLanc(d); toast('Despesa fixa adicionada!');
+}
+
+// ── Desp. Variáveis ──
+function renderDVTable(d){
+  document.getElementById('tb-dv').innerHTML=d.despVar.map((r,i)=>`
+    <tr id="dv-${i}">
+      <td>${r.desc}</td><td><span class="bdg a">${r.cat}</span></td>
+      <td class="vr neg">${fmt(r.prev)}</td><td class="vr neg">${fmt(r.real)}</td>
+      <td style="white-space:nowrap"><button class="ib edit" onclick="editDV(${i})"><i class="ti ti-pencil"></i></button><button class="ib del" onclick="delDV(${i})"><i class="ti ti-trash"></i></button></td>
+    </tr>`).join('');
+  document.getElementById('dv-tp').textContent=fmt(d.despVar.reduce((s,x)=>s+x.prev,0));
+  document.getElementById('dv-tr').textContent=fmt(d.despVar.reduce((s,x)=>s+x.real,0));
+}
+function editDV(i){
+  const d=getD(person),r=d.despVar[i];
+  document.getElementById('dv-'+i).innerHTML=`
+    <td><input class="ei" id="edv-d-${i}" value="${r.desc}"></td>
+    <td><input class="ei" id="edv-c-${i}" value="${r.cat}"></td>
+    <td><input class="ei" type="number" id="edv-p-${i}" value="${r.prev}" step="0.01"></td>
+    <td><input class="ei" type="number" id="edv-r-${i}" value="${r.real}" step="0.01"></td>
+    <td style="white-space:nowrap"><button class="ib ok" onclick="saveDV(${i})"><i class="ti ti-check"></i></button><button class="ib cancel" onclick="renderLanc(getD(person))"><i class="ti ti-x"></i></button></td>`;
+}
+function saveDV(i){
+  const d=getD(person);
+  d.despVar[i]={desc:document.getElementById(`edv-d-${i}`).value,cat:document.getElementById(`edv-c-${i}`).value,prev:+document.getElementById(`edv-p-${i}`).value||0,real:+document.getElementById(`edv-r-${i}`).value||0};
+  setD(person,d); renderLanc(d); toast('Despesa salva!');
+}
+function delDV(i){ if(!confirm('Excluir?'))return; const d=getD(person); d.despVar.splice(i,1); setD(person,d); renderLanc(d); }
+function addDV(){
+  const desc=document.getElementById('dv-desc').value.trim(); if(!desc)return;
+  const d=getD(person);
+  d.despVar.push({desc,cat:document.getElementById('dv-cat').value||'Geral',prev:+document.getElementById('dv-prev').value||0,real:+document.getElementById('dv-real').value||0});
+  setD(person,d); ['dv-desc','dv-cat','dv-prev','dv-real'].forEach(id=>document.getElementById(id).value=''); renderLanc(d); toast('Despesa variável adicionada!');
+}
+
+// ═══════════════════════════════════════════════════════
+// OBRIGAÇÕES
+// ═══════════════════════════════════════════════════════
+function renderOb(d){
+  const rec=getD(person).receitas.reduce((s,x)=>s+x.real,0);
+  document.getElementById('tb-ob').innerHTML=d.obrigacoes.map((r,i)=>{
+    const risco=r.parc/(rec||1);
+    const badge=risco<0.1?'<span class="bdg g">Baixo</span>':risco<0.25?'<span class="bdg a">Médio</span>':'<span class="bdg r">Alto</span>';
+    return`<tr id="ob-${i}">
+      <td>${r.desc}</td>
+      <td class="vr neg">${fmt(r.parc)}</td>
+      <td style="text-align:right">${r.nparc}x</td>
+      <td class="vr neg">${fmt(r.parc*r.nparc)}</td>
+      <td>${badge}</td>
+      <td style="white-space:nowrap"><button class="ib edit" onclick="editOb(${i})"><i class="ti ti-pencil"></i></button><button class="ib del" onclick="delOb(${i})"><i class="ti ti-trash"></i></button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('ob-tot').textContent=fmt(d.obrigacoes.reduce((s,x)=>s+x.parc,0));
+}
+function editOb(i){
+  const d=getD(person),r=d.obrigacoes[i];
+  document.getElementById('ob-'+i).innerHTML=`
+    <td><input class="ei" id="eob-d-${i}" value="${r.desc}" style="width:140px"></td>
+    <td><input class="ei" type="number" id="eob-p-${i}" value="${r.parc}" step="0.01"></td>
+    <td><input class="ei" type="number" id="eob-n-${i}" value="${r.nparc}" style="width:70px"></td>
+    <td colspan="2"></td>
+    <td style="white-space:nowrap"><button class="ib ok" onclick="saveOb(${i})"><i class="ti ti-check"></i></button><button class="ib cancel" onclick="renderOb(getD(person))"><i class="ti ti-x"></i></button></td>`;
+}
+function saveOb(i){
+  const d=getD(person);
+  d.obrigacoes[i]={desc:document.getElementById(`eob-d-${i}`).value,parc:+document.getElementById(`eob-p-${i}`).value||0,nparc:+document.getElementById(`eob-n-${i}`).value||1};
+  setD(person,d); renderOb(d); toast('Obrigação salva!');
+}
+function delOb(i){ if(!confirm('Excluir?'))return; const d=getD(person); d.obrigacoes.splice(i,1); setD(person,d); renderOb(d); }
+function addOb(){
+  const desc=document.getElementById('ob-desc').value.trim(); if(!desc)return;
+  const d=getD(person);
+  d.obrigacoes.push({desc,parc:+document.getElementById('ob-parc').value||0,nparc:+document.getElementById('ob-nparc').value||1});
+  setD(person,d); ['ob-desc','ob-parc','ob-nparc'].forEach(id=>document.getElementById(id).value=''); renderOb(d); toast('Obrigação adicionada!');
+}
+
+// ═══════════════════════════════════════════════════════
+// INVESTIMENTOS
+// ═══════════════════════════════════════════════════════
+function renderInv(d){
+  document.getElementById('tb-inv').innerHTML=d.investimentos.map((r,i)=>`
+    <tr id="iv-${i}">
+      <td>${r.desc}</td>
+      <td class="vr bl">${fmt(r.prev)}</td>
+      <td class="vr bl">${fmt(r.real)}</td>
+      <td style="white-space:nowrap"><button class="ib edit" onclick="editIv(${i})"><i class="ti ti-pencil"></i></button><button class="ib del" onclick="delIv(${i})"><i class="ti ti-trash"></i></button></td>
+    </tr>`).join('');
+  document.getElementById('inv-tp').textContent=fmt(d.investimentos.reduce((s,x)=>s+x.prev,0));
+  document.getElementById('inv-tr').textContent=fmt(d.investimentos.reduce((s,x)=>s+x.real,0));
+  if(charts.invPie) charts.invPie.destroy();
+  if(d.investimentos.length){
+    const clrs=['#545b24','#d5c15d','#f1eb89','#6b7430','#3d4219','#a8b560','#8a9e40','#c8da80'];
+    charts.invPie=new Chart(document.getElementById('ch-inv-pie'),{
+      type:'doughnut',
+      data:{labels:d.investimentos.map(x=>x.desc),datasets:[{data:d.investimentos.map(x=>x.real),backgroundColor:clrs,borderWidth:2,borderColor:'transparent'}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},color:'#4a4f25',padding:7}}}}
+    });
+  }
+}
+function editIv(i){
+  const d=getD(person),r=d.investimentos[i];
+  document.getElementById('iv-'+i).innerHTML=`
+    <td><input class="ei" id="eiv-d-${i}" value="${r.desc}"></td>
+    <td><input class="ei" type="number" id="eiv-p-${i}" value="${r.prev}" step="0.01"></td>
+    <td><input class="ei" type="number" id="eiv-r-${i}" value="${r.real}" step="0.01"></td>
+    <td style="white-space:nowrap"><button class="ib ok" onclick="saveIv(${i})"><i class="ti ti-check"></i></button><button class="ib cancel" onclick="renderInv(getD(person))"><i class="ti ti-x"></i></button></td>`;
+}
+function saveIv(i){
+  const d=getD(person);
+  d.investimentos[i]={desc:document.getElementById(`eiv-d-${i}`).value,prev:+document.getElementById(`eiv-p-${i}`).value||0,real:+document.getElementById(`eiv-r-${i}`).value||0};
+  setD(person,d); renderInv(d); toast('Investimento salvo!');
+}
+function delIv(i){ if(!confirm('Excluir?'))return; const d=getD(person); d.investimentos.splice(i,1); setD(person,d); renderInv(d); }
+function addInv(){
+  const desc=document.getElementById('inv-desc').value.trim(); if(!desc)return;
+  const d=getD(person);
+  d.investimentos.push({desc,prev:+document.getElementById('inv-prev').value||0,real:+document.getElementById('inv-real').value||0});
+  setD(person,d); ['inv-desc','inv-prev','inv-real'].forEach(id=>document.getElementById(id).value=''); renderInv(d); toast('Investimento adicionado!');
+}
+
+// ═══════════════════════════════════════════════════════
+// GRÁFICOS
+// ═══════════════════════════════════════════════════════
+function renderGraf(d){
+  const t=tots(d);
+  const tc={grid:'rgba(84,91,36,.08)',tick:'#7a8040'};
+  const bc=getCfg().brand||'#545b24', ba=getCfg().accent||'#d5c15d';
+
+  if(charts.rd) charts.rd.destroy();
+  charts.rd=new Chart(document.getElementById('ch-rd'),{type:'bar',
+    data:{labels:['Previsto','Real'],datasets:[
+      {label:'Receita',data:[t.rP,t.rR],backgroundColor:bc+'BB',borderRadius:4},
+      {label:'Despesas',data:[t.despP,t.despR],backgroundColor:'#c0392bBB',borderRadius:4},
+      {label:'Investimentos',data:[t.iP,t.iR],backgroundColor:ba+'BB',borderRadius:4},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},color:tc.tick,padding:8}}},scales:{y:{ticks:{callback:v=>'R$'+Math.round(v/1000)+'k',color:tc.tick},grid:{color:tc.grid}},x:{ticks:{color:tc.tick},grid:{display:false}}}}
+  });
+
+  const cats={}; [...d.despFixas,...d.despVar].forEach(x=>{if(!cats[x.cat])cats[x.cat]=0;cats[x.cat]+=x.real;});
+  if(charts.despPie) charts.despPie.destroy();
+  charts.despPie=new Chart(document.getElementById('ch-desp-pie'),{type:'doughnut',
+    data:{labels:Object.keys(cats),datasets:[{data:Object.values(cats),backgroundColor:['#545b24','#d5c15d','#c0392b','#1a5276','#6b7430','#8a6800','#5a2d6e','#1a7a45'],borderWidth:2,borderColor:'transparent'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},color:tc.tick,padding:7}}}}
+  });
+
+  if(charts.patrim) charts.patrim.destroy();
+  let ac=0; const pd=[];
+  const avgT=d.investimentos.length?d.investimentos.reduce((s)=>s+10,0)/d.investimentos.length:10;
+  for(let i=0;i<12;i++){ac+=t.iR;ac*=(1+avgT/100/12);pd.push(Math.round(ac));}
+  charts.patrim=new Chart(document.getElementById('ch-patrim'),{type:'line',
+    data:{labels:MONTHS.map(m=>m.slice(0,3)),datasets:[{label:'Patrimônio',data:pd,borderColor:bc,backgroundColor:bc+'18',fill:true,tension:.4,pointRadius:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'R$'+Math.round(v/1000)+'k',color:tc.tick},grid:{color:tc.grid}},x:{ticks:{color:tc.tick},grid:{display:false}}}}
+  });
+
+  if(charts.comp) charts.comp.destroy();
+  const compB=t.rR>0?(t.despR/t.rR*100):0;
+  const seed=t.rR+t.despR;
+  const cd=MONTHS.map((_,i)=>Math.round(compB*(0.93+((seed*(i+3))%10)/100)));
+  charts.comp=new Chart(document.getElementById('ch-comp'),{type:'line',
+    data:{labels:MONTHS.map(m=>m.slice(0,3)),datasets:[
+      {label:'Comprometimento %',data:cd,borderColor:bc,backgroundColor:bc+'18',fill:true,tension:.4,pointRadius:2},
+      {label:'Limite 70%',data:MONTHS.map(()=>70),borderColor:'rgba(192,57,43,.5)',borderDash:[5,5],fill:false,pointRadius:0},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%',color:tc.tick},grid:{color:tc.grid}},x:{ticks:{color:tc.tick},grid:{display:false}}}}
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// SIMULAÇÃO
+// ═══════════════════════════════════════════════════════
+function runSim1(){
+  const meta=+document.getElementById('sm1').value, prazo=+document.getElementById('sm2').value, taxa=+document.getElementById('sm3').value;
+  document.getElementById('sm1-out').textContent='R$ '+meta.toLocaleString('pt-BR');
+  document.getElementById('sm2-out').textContent=prazo+' meses';
+  document.getElementById('sm3-out').textContent=taxa.toFixed(1)+'%';
+  const tm=taxa/100/12; let ac=0; for(let i=0;i<prazo;i++) ac=(ac+meta)*(1+tm);
+  const total=Math.round(ac), aport=meta*prazo;
+  document.getElementById('sim-r1').innerHTML=`<p>Patrimônio em ${prazo} meses</p><div class="big">${fmt(total)}</div><div class="sub">Aportado: ${fmt(aport)} · Juros: ${fmt(total-aport)}</div>`;
+}
+function runSimCen(){
+  const vR=+document.getElementById('sc1').value/100, vD=+document.getElementById('sc2').value/100;
+  document.getElementById('sc1-out').textContent=(vR>=0?'+':'')+Math.round(vR*100)+'%';
+  document.getElementById('sc2-out').textContent=(vD>=0?'+':'')+Math.round(vD*100)+'%';
+  const d=person!=='familia'?getD(person):null;
+  if(!d){document.getElementById('sim-cen').innerHTML='<p>Selecione Marcelo ou Márcia.</p>';return;}
+  const t=tots(d);
+  const nRec=t.rR*(1+vR), nDesp=t.despR*(1+vD), saldo=nRec-nDesp-t.iR;
+  const pct=nRec>0?Math.round(nDesp/nRec*100):0;
+  document.getElementById('sim-cen').innerHTML=`<p>Saldo no cenário</p><div class="big">${fmtS(saldo)}</div><div class="sub">Receita: ${fmt(nRec)} · Comprometimento: ${pct}%</div>`;
+}
+function runSimDiv(){
+  const div=+document.getElementById('sd1').value, jur=+document.getElementById('sd2').value/100, parc=+document.getElementById('sd3').value;
+  document.getElementById('sd1-out').textContent=fmt(div);
+  document.getElementById('sd2-out').textContent=document.getElementById('sd2').value+'%';
+  document.getElementById('sd3-out').textContent=fmt(parc);
+  if(parc<=div*jur){document.getElementById('sim-div').innerHTML='<p style="color:#ff8a80">Parcela insuficiente para cobrir os juros.</p>';return;}
+  let s=div,m=0,tp=0; while(s>0&&m<600){s=s*(1+jur)-parc;tp+=parc;m++;if(s<0)s=0;}
+  document.getElementById('sim-div').innerHTML=`<p>Tempo para quitar</p><div class="big">${m} ${m===1?'mês':'meses'}</div><div class="sub">Total pago: ${fmt(tp)} · Juros: ${fmt(tp-div)}</div>`;
+}
+function runSimEmg(){
+  const desp=+document.getElementById('se1').value, grd=+document.getElementById('se2').value;
+  document.getElementById('se1-out').textContent=fmt(desp);
+  document.getElementById('se2-out').textContent=fmt(grd);
+  const meta6=desp*6, meses=Math.ceil(meta6/grd);
+  document.getElementById('sim-emg').innerHTML=`<p>Meta reserva (6 meses)</p><div class="big">${fmt(meta6)}</div><div class="sub">Guardando ${fmt(grd)}/mês → ${meses} meses</div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// ANÁLISE
+// ═══════════════════════════════════════════════════════
+function renderAnalise(d){
+  const t=tots(d);
+  const invR=t.rR>0?t.iR/t.rR:0, comp=t.rR>0?t.despR/t.rR:0, endiv=t.rR>0?t.oT/t.rR:0;
+  const inds=[
+    {lbl:'Comprometimento',val:Math.round(comp*100)+'%',ok:comp<0.5,warn:comp>=0.5&&comp<0.7,ideal:'< 50%'},
+    {lbl:'Investimento',val:Math.round(invR*100)+'%',ok:invR>=0.1,warn:invR>=0.05&&invR<0.1,ideal:'≥ 10%'},
+    {lbl:'Endividamento',val:Math.round(endiv*100)+'%',ok:endiv<0.2,warn:endiv>=0.2&&endiv<0.35,ideal:'< 20%'},
+    {lbl:'Saldo livre',val:fmtS(t.sR),ok:t.sR>0,warn:false,ideal:'> R$ 0'},
+    {lbl:'Reserva 6m',val:fmt(t.sR>0?t.sR*12:0),ok:t.sR*12>=(t.despR)*6,warn:t.sR*12>0&&t.sR*12<t.despR*6,ideal:fmt(t.despR*6)},
+  ];
+  document.getElementById('ind-grid').innerHTML=inds.map(x=>`
+    <div class="ind-card accent-top">
+      <div>
+        <div style="font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">${x.lbl}</div>
+        <div style="font-size:20px;font-weight:800;color:${x.ok?'var(--brand)':x.warn?'var(--warn)':'var(--danger)'}">${x.val}</div>
+        <div style="font-size:10px;color:var(--text3)">Ideal: ${x.ideal}</div>
+      </div>
+      <i class="ti ${x.ok?'ti-circle-check':x.warn?'ti-alert-triangle':'ti-circle-x'}" style="font-size:28px;color:${x.ok?'var(--brand)':x.warn?'var(--warn)':'var(--danger)'}"></i>
+    </div>`).join('');
+
+  const risks=[];
+  if(comp>0.7) risks.push({c:'danger',m:'Comprometimento acima de 70%. Risco elevado.'});
+  if(endiv>0.35) risks.push({c:'danger',m:'Endividamento acima de 35%. Renegocie obrigações.'});
+  if(invR<0.05) risks.push({c:'warn',m:'Investimentos abaixo de 5% da renda.'});
+  if(t.sR<0) risks.push({c:'danger',m:'Saldo negativo. Despesas superam a receita.'});
+  if(!risks.length) risks.push({c:'ok',m:'✓ Nenhum risco crítico identificado.'});
+  document.getElementById('risk-card').innerHTML=`<div class="stl"><i class="ti ti-alert-triangle" style="font-size:12px"></i>Mapa de riscos</div>`+risks.map(r=>`<div class="alrt ${r.c}">${r.m}</div>`).join('');
+
+  const pts=[comp<0.5?25:comp<0.7?15:0, invR>=0.1?25:invR>=0.05?15:0, endiv<0.2?25:endiv<0.35?15:0, t.sR>0?25:0];
+  const score=pts.reduce((s,x)=>s+x,0);
+  const sc=score>=75?'var(--brand)':score>=50?'var(--warn)':'var(--danger)';
+  document.getElementById('score-card').innerHTML=`
+    <div class="stl"><i class="ti ti-star" style="font-size:12px"></i>Score de saúde financeira</div>
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:7px">
+      <div class="score-bar" style="flex:1"><div class="score-fill" style="width:${score}%;background:${sc}"></div></div>
+      <span style="font-size:22px;font-weight:800;color:${sc};min-width:55px;text-align:right">${score}/100</span>
+    </div>
+    <p style="font-size:12px;color:var(--text2)">${score>=75?'Finanças saudáveis. Continue expandindo os investimentos.':score>=50?'Situação moderada. Revise os pontos de atenção.':'Indicadores críticos — ação imediata recomendada.'}</p>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// FAMÍLIA
+// ═══════════════════════════════════════════════════════
+function renderFamilia(){
+  const dm=getD('marcelo'), dc=getD('marcia');
+  const tm=tots(dm), tc=tots(dc);
+  const recT=tm.rR+tc.rR, despT=tm.despR+tc.despR, invT=tm.iR+tc.iR;
+  const saldo=recT-despT-invT, pct=recT>0?Math.round(despT/recT*100):0;
+
+  document.getElementById('pn-metrics').innerHTML=`
+    <div class="mc"><div class="mc-l">Receita Família</div><div class="mc-v g">${fmt(recT)}</div></div>
+    <div class="mc"><div class="mc-l">Marcelo</div><div class="mc-v y">${fmt(tm.rR)}</div></div>
+    <div class="mc"><div class="mc-l">Márcia</div><div class="mc-v" style="color:#e8ccff">${fmt(tc.rR)}</div></div>
+    <div class="mc"><div class="mc-l">Total Despesas</div><div class="mc-v r">${fmt(despT)}</div></div>
+    <div class="mc"><div class="mc-l">Investimentos</div><div class="mc-v b">${fmt(invT)}</div></div>
+    <div class="mc"><div class="mc-l">Saldo Família</div><div class="mc-v ${saldo>=0?'g':'r'}">${fmtS(saldo)}</div></div>
+  `;
+  document.getElementById('pn-body').innerHTML=`
+    <div class="card accent-top">
+      <div class="stl"><i class="ti ti-users" style="font-size:11px"></i>Comparativo individual</div>
+      <div class="cmp">
+        <div class="cmp-item cmp-m">Marcelo<br><b>${fmt(tm.rR)}</b> receita</div>
+        <div class="cmp-item cmp-c">Márcia<br><b>${fmt(tc.rR)}</b> receita</div>
+      </div>
+      <table class="tbl"><thead><tr><th>Item</th><th>Marcelo</th><th>Márcia</th><th>Família</th></tr></thead>
+      <tbody>
+        <tr><td>Receita</td><td class="vr pos">${fmt(tm.rR)}</td><td class="vr pos">${fmt(tc.rR)}</td><td class="vr pos">${fmt(recT)}</td></tr>
+        <tr><td>Despesas</td><td class="vr neg">${fmt(tm.despR)}</td><td class="vr neg">${fmt(tc.despR)}</td><td class="vr neg">${fmt(despT)}</td></tr>
+        <tr><td>Investimentos</td><td class="vr bl">${fmt(tm.iR)}</td><td class="vr bl">${fmt(tc.iR)}</td><td class="vr bl">${fmt(invT)}</td></tr>
+      </tbody>
+      <tfoot><tr><td><b>Saldo</b></td><td class="vr ${tm.sR>=0?'pos':'neg'}">${fmtS(tm.sR)}</td><td class="vr ${tc.sR>=0?'pos':'neg'}">${fmtS(tc.sR)}</td><td class="vr ${saldo>=0?'pos':'neg'}">${fmtS(saldo)}</td></tr></tfoot>
+      </table>
+    </div>
+    <div class="card accent-top">
+      <div class="stl"><i class="ti ti-list" style="font-size:11px"></i>Despesas consolidadas</div>
+      ${famDespTable(dm,dc)}
+      <div class="prog" style="margin-top:8px"><div class="prog-f" style="width:${Math.min(100,pct)}%;background:${pct>70?'var(--danger)':pct>50?'var(--brand-accent)':'var(--brand)'}"></div></div>
+      <div style="font-size:10px;color:var(--text3);margin-top:3px">${pct}% da renda familiar comprometida</div>
+    </div>
+  `;
+  const al=[];
+  if(saldo<0) al.push({c:'danger',m:'⚠ Saldo familiar negativo!'});
+  else al.push({c:'ok',m:`✓ Saldo familiar: ${fmt(saldo)}`});
+  if(pct>70) al.push({c:'danger',m:`Comprometimento familiar em ${pct}% — acima de 70%.`});
+  document.getElementById('pn-alerts').innerHTML=al.map(a=>`<div class="alrt ${a.c}">${a.m}</div>`).join('');
+}
+
+function famDespTable(dm,dc){
+  const cats={};
+  [...dm.despFixas,...dm.despVar,...dc.despFixas,...dc.despVar].forEach(x=>{
+    if(!cats[x.cat]) cats[x.cat]={prev:0,real:0};
+    cats[x.cat].prev+=x.prev; cats[x.cat].real+=x.real;
+  });
+  const rows=Object.entries(cats).map(([c,v])=>`<tr><td>${c}</td><td class="vr neg">${fmt(v.prev)}</td><td class="vr neg">${fmt(v.real)}</td></tr>`).join('');
+  const tp=Object.values(cats).reduce((s,v)=>s+v.prev,0);
+  const tr=Object.values(cats).reduce((s,v)=>s+v.real,0);
+  return`<table class="tbl"><thead><tr><th>Categoria</th><th style="text-align:right">Previsto</th><th style="text-align:right">Real</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td><b>Total</b></td><td class="vr neg">${fmt(tp)}</td><td class="vr neg">${fmt(tr)}</td></tr></tfoot></table>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════
+function getCfg(){ return ls('hg4_cfg', DEF_CFG); }
+function saveCfg(c){ ss('hg4_cfg',c); }
+
+function applyCfg(){
+  const c=getCfg();
+  document.getElementById('hdrTitle').textContent=c.title;
+  document.getElementById('hdrSub').textContent=c.sub;
+  document.getElementById('lbl-marcelo').textContent=c.n1;
+  document.getElementById('lbl-marcia').textContent=c.n2;
+  applyLogoDOM(c);
+  applyColorsDOM(c);
+  applyThemeDOM(c.theme||'light');
+}
+
+function applyLogoDOM(c){
+  let inner='';
+  if(c.logoType==='image'&&c.logoImg) inner=`<img src="${c.logoImg}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
+  else if(c.logoType==='text') inner=`<span style="font-size:14px;font-weight:900;color:var(--brand)">${c.logoText||'HG'}</span>`;
+  else inner=`<i class="ti ${c.logoIcon||'ti-leaf'}" style="font-size:20px;color:var(--brand)"></i>`;
+  ['hdrLogo','logo-prev','about-logo'].forEach(id=>{ const el=document.getElementById(id); if(el){el.innerHTML=inner;el.style.background=c.logoType==='image'?'transparent':'var(--brand-accent)';} });
+}
+
+function applyColorsDOM(c){
+  const r=document.documentElement;
+  r.style.setProperty('--brand',c.brand);
+  r.style.setProperty('--brand2',c.dark);
+  r.style.setProperty('--brand3',lighten(c.brand,.2));
+  r.style.setProperty('--brand-light',c.light);
+  r.style.setProperty('--brand-lighter',c.light+'99');
+  r.style.setProperty('--brand-accent',c.accent);
+  r.style.setProperty('--brand-bright',c.bright);
+  r.style.setProperty('--surface2',c.light);
+  r.style.setProperty('--bg',c.bg);
+}
+
+function applyThemeDOM(t){
+  if(t==='dark') document.body.classList.add('dark');
+  else if(t==='light') document.body.classList.remove('dark');
+  else document.body.classList.toggle('dark',window.matchMedia('(prefers-color-scheme:dark)').matches);
+  document.querySelectorAll('.theme-opt').forEach(x=>x.classList.remove('active'));
+  const el=document.getElementById('th-'+t); if(el) el.classList.add('active');
+}
+
+function syncCfgUI(){
+  const c=getCfg();
+  document.getElementById('cfg-title').value=c.title;
+  document.getElementById('cfg-sub').value=c.sub;
+  document.getElementById('cfg-n1').value=c.n1;
+  document.getElementById('cfg-n2').value=c.n2;
+  document.getElementById('logo-type').value=c.logoType||'icon';
+  document.getElementById('logo-icon').value=c.logoIcon||'ti-leaf';
+  document.getElementById('logo-txt').value=c.logoText||'HG';
+  syncLogoType();
+  ['brand','accent','light','bg'].forEach(k=>{
+    document.getElementById('cp-'+k).value=c[k]||DEF_CFG[k];
+    document.getElementById('ch-'+k).value=c[k]||DEF_CFG[k];
+  });
+  document.querySelectorAll('.theme-opt').forEach(x=>x.classList.remove('active'));
+  const tEl=document.getElementById('th-'+(c.theme||'light')); if(tEl) tEl.classList.add('active');
+  document.querySelectorAll('.swatch').forEach((s,i)=>s.classList.toggle('active',s.dataset.b===c.brand));
+  previewLogo();
+}
+
+function syncLogoType(){
+  const t=document.getElementById('logo-type').value;
+  document.getElementById('logo-icon-row').style.display=t==='icon'?'flex':'none';
+  document.getElementById('logo-img-row').style.display=t==='image'?'flex':'none';
+  document.getElementById('logo-text-row').style.display=t==='text'?'flex':'none';
+  previewLogo();
+}
+
+function previewLogo(){
+  const t=document.getElementById('logo-type').value;
+  const prev=document.getElementById('logo-prev');
+  if(!prev)return;
+  if(t==='icon'){
+    const ic=document.getElementById('logo-icon').value.trim()||'ti-leaf';
+    prev.innerHTML=`<i class="ti ${ic}" style="font-size:26px;color:var(--brand)"></i>`;
+    prev.style.background='var(--brand-accent)';
+  } else if(t==='text'){
+    const tx=document.getElementById('logo-txt').value||'HG';
+    prev.innerHTML=`<span style="font-size:20px;font-weight:900;color:var(--brand)">${tx}</span>`;
+    prev.style.background='var(--brand-accent)';
+  }
+}
+
+function handleLogoFile(e){
+  const f=e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    const prev=document.getElementById('logo-prev');
+    if(prev){prev.innerHTML=`<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`;prev.style.background='transparent';}
+    const c=getCfg(); c.logoImg=ev.target.result; saveCfg(c);
+  };
+  rd.readAsDataURL(f);
+}
+
+function applyLogo(){
+  const c=getCfg();
+  c.logoType=document.getElementById('logo-type').value;
+  if(c.logoType==='icon') c.logoIcon=document.getElementById('logo-icon').value.trim()||'ti-leaf';
+  if(c.logoType==='text') c.logoText=document.getElementById('logo-txt').value||'HG';
+  saveCfg(c); applyLogoDOM(c); toast('Logo aplicada!');
+}
+
+function saveIdent(){
+  const c=getCfg();
+  c.title=document.getElementById('cfg-title').value||'Orçamento Familiar';
+  c.sub=document.getElementById('cfg-sub').value||'';
+  c.n1=document.getElementById('cfg-n1').value||'Pessoa 1';
+  c.n2=document.getElementById('cfg-n2').value||'Pessoa 2';
+  saveCfg(c); applyCfg(); toast('Identidade salva!');
+}
+
+// colors
+function hexRGB(h){const r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);return r?{r:parseInt(r[1],16),g:parseInt(r[2],16),b:parseInt(r[3],16)}:null;}
+function lighten(h,p){const c=hexRGB(h);if(!c)return h;return'#'+[c.r,c.g,c.b].map(v=>Math.min(255,Math.round(v+(255-v)*p)).toString(16).padStart(2,'0')).join('');}
+function darken(h,p){const c=hexRGB(h);if(!c)return h;return'#'+[c.r,c.g,c.b].map(v=>Math.round(v*(1-p)).toString(16).padStart(2,'0')).join('');}
+
+function syncHex(k){ const v=document.getElementById('cp-'+k).value; document.getElementById('ch-'+k).value=v; liveCss(k,v); }
+function syncCol(k){ const v=document.getElementById('ch-'+k).value.trim(); if(/^#[0-9A-Fa-f]{6}$/.test(v)){document.getElementById('cp-'+k).value=v;liveCss(k,v);} }
+function liveCss(k,v){
+  const r=document.documentElement;
+  if(k==='brand'){r.style.setProperty('--brand',v);r.style.setProperty('--brand2',darken(v,.25));r.style.setProperty('--brand3',lighten(v,.2));}
+  if(k==='accent'){r.style.setProperty('--brand-accent',v);r.style.setProperty('--brand-bright',lighten(v,.25));}
+  if(k==='light'){r.style.setProperty('--brand-light',v);r.style.setProperty('--surface2',v);r.style.setProperty('--brand-lighter',v+'99');}
+  if(k==='bg') r.style.setProperty('--bg',v);
+}
+
+function applyPal(el){
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  const{b,a,l,br,dk,bg}=el.dataset;
+  ['brand','accent','light','bg'].forEach(k=>{
+    const v=k==='brand'?b:k==='accent'?a:k==='light'?l:bg;
+    document.getElementById('cp-'+k).value=v;
+    document.getElementById('ch-'+k).value=v;
+    liveCss(k,v);
+  });
+  const c=getCfg(); c.brand=b;c.accent=a;c.light=l;c.bright=br;c.dark=dk;c.bg=bg; saveCfg(c);
+}
+
+function applyColors(){
+  const c=getCfg();
+  c.brand=document.getElementById('ch-brand').value;
+  c.accent=document.getElementById('ch-accent').value;
+  c.light=document.getElementById('ch-light').value;
+  c.bg=document.getElementById('ch-bg').value;
+  c.dark=darken(c.brand,.25); c.bright=lighten(c.accent,.25);
+  saveCfg(c); applyColorsDOM(c); toast('Cores salvas!');
+}
+
+function resetColors(){
+  const def={brand:'#545b24',accent:'#d5c15d',light:'#f2efbb',bg:'#f5f3e0'};
+  ['brand','accent','light','bg'].forEach(k=>{document.getElementById('cp-'+k).value=def[k];document.getElementById('ch-'+k).value=def[k];liveCss(k,def[k]);});
+  document.querySelectorAll('.swatch').forEach((s,i)=>s.classList.toggle('active',i===0));
+  toast('Paleta HIGIS restaurada!');
+}
+
+function setTheme(t){
+  const c=getCfg(); c.theme=t; saveCfg(c); applyThemeDOM(t); toast('Tema aplicado!');
+}
+
+// data backup
+function exportData(){
+  const all={};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('hg4_'))all[k]=JSON.parse(localStorage.getItem(k));}
+  const b=new Blob([JSON.stringify(all,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='higis_backup.json';a.click();
+  toast('Backup exportado!');
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=ev=>{try{const d=JSON.parse(ev.target.result);Object.entries(d).forEach(([k,v])=>ss(k,v));applyCfg();render();toast('Dados importados!');}catch{alert('Arquivo inválido.');}};
+  rd.readAsText(f);
+}
+function resetData(){
+  if(!confirm('Redefinir dados? Não é possível desfazer.'))return;
+  ['marcelo','marcia'].forEach(p=>{for(let y=2024;y<=2028;y++)for(let m=0;m<=11;m++)localStorage.removeItem(`hg4_${p}_${y}_${m}`);});
+  render(); toast('Dados redefinidos!');
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+document.getElementById('selMonth').value=new Date().getMonth();
+document.getElementById('selYear').value=new Date().getFullYear();
+document.getElementById('selMonth').onchange=onMonthChange;
+document.getElementById('selYear').onchange=onMonthChange;
+const hoje=new Date();
+document.getElementById('hdrDate').innerHTML=hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+`<br><span style="font-size:10px">${MONTHS[hoje.getMonth()]} ${hoje.getFullYear()}</span>`;
+applyCfg();
+updateSavedInd();
+render();
+runSim1();runSimCen();runSimDiv();runSimEmg();
+
+// ── Service Worker (PWA) ───────────────────────────────
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js')
+      .then(r=>console.log('SW registrado:',r.scope))
+      .catch(e=>console.log('SW erro:',e));
+  });
+}
+// ── Install prompt ─────────────────────────────────────
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  const btn=document.getElementById('btn-install');
+  if(btn){ btn.style.display='flex'; btn.onclick=()=>{ deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{deferredPrompt=null;btn.style.display='none';}); }; }
+});
+window.addEventListener('appinstalled',()=>{ const btn=document.getElementById('btn-install'); if(btn) btn.style.display='none'; toast('App instalado com sucesso!'); });
+</script>
+</body>
+</html>
